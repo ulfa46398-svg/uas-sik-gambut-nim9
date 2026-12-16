@@ -12,8 +12,12 @@ Aplikasi ini dibangun sebagai aplikasi web statis (HTML, CSS, JavaScript + Chart
    * Menggunakan VS Code: klik kanan `index.html` $\rightarrow$ **Open with Live Server**.
    * Atau via terminal Python: `python -m http.server 8000`, lalu buka `http://localhost:8000`.
 
-## 3. Tangkapan Layar Aplikasi
-*(Tambahkan screenshot tampilan desktop dan mobile aplikasi Anda setelah di-deploy ke Vercel di bagian ini)*
+## 3. Tangkapan Layar Aplikas
+![Tangkapan Layar 1](<Screenshot%202026-12-16%20175259.png>)
+![Tangkapan Layar 2](<Screenshot%202026-12-16%20175408.png>)
+![Tangkapan Layar 3](<Screenshot%202026-12-16%20175843.png>)
+![Tangkapan Layar 4](<Screenshot%202026-12-16%20175608.png>)
+![Tangkapan Layar 5](<Screenshot%202026-12-16%20175929.png>)
 
 ---
 
