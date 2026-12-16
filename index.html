@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sabangau Mengering: Cerita Data Peringatan Dini Kebakaran Gambut</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <!-- HERO / HEADER -->
+  <header class="hero">
+    <div class="hero-content">
+      <span class="badge">Sistem Informasi Kehutanan · NIM Digit 9 (Scrollytelling)</span>
+      <h1>Jejak Kekeringan di Lahan Gambut Sabangau</h1>
+      <p class="subtitle">
+        Narasi berbasis 192 hari pemantauan sensor lapangan (muka air tanah, kelembapan tanah, suhu, dan curah hujan):
+        dari fase relatif basah menuju ambang kritis kebakaran gambut.
+      </p>
+      <div class="kpi-strip" id="hero-kpis">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Pengamatan</span>
+          <strong class="kpi-val" id="kpi-total">192 Hari</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Data Hilang Ditambal</span>
+          <strong class="kpi-val" id="kpi-missing">4 Hari Sensor</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Hari di Bawah −0,4 m</span>
+          <strong class="kpi-val danger" id="kpi-breach">100%</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Proyeksi Hari ke-196</span>
+          <strong class="kpi-val danger" id="kpi-forecast">-1,04 m</strong>
+        </div>
+      </div>
+      <p class="scroll-hint">Gulir ke bawah untuk mengikuti cerita data ↓</p>
+    </div>
+  </header>
+
+  <!-- BAGIAN UTAMA: SCROLLYTELLING -->
+  <main class="scrolly-container">
+    <!-- Panel Kiri/Atas: Grafik Sticky yang Berubah Mengikuti Guliran -->
+    <div class="sticky-graphic">
+      <div class="chart-header">
+        <div>
+          <h2 id="chart-title">Babak 1: Dinamika Muka Air Tanah (Hari 1–192)</h2>
+          <p id="chart-subtitle">Garis putus-putus merah menunjukkan batas kritis regulasi −0,4 m (PP No. 57/2016).</p>
+        </div>
+        <div class="chart-controls">
+          <label for="var-select">Variabel:</label>
+          <select id="var-select">
+            <option value="wt">Muka Air Tanah (m)</option>
+            <option value="sm">Kelembapan Tanah (%)</option>
+            <option value="temp">Suhu Permukaan (°C)</option>
+            <option value="rain">Curah Hujan (m/hari)</option>
+          </select>
+        </div>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="mainChart"></canvas>
+      </div>
+      <div class="legend-note" id="chart-note">
+        Sorotan aktif: Seluruh rangkaian 192 hari pengamatan di stasiun gambut Sabangau, Kalimantan Tengah.
+      </div>
+    </div>
+
+    <!-- Panel Kanan/Bawah: Babak Narasi Bergulir -->
+    <div class="scroll-steps">
+      <!-- STEP 1 -->
+      <section class="step active" data-step="1">
+        <span class="step-tag">Babak 1 · Kondisi Awal (Hari 1–45)</span>
+        <h3>Gambut yang Mulai Kehilangan Air</h3>
+        <p>
+          Lahan gambut menyimpan karbon dalam jumlah besar selama kondisi tetap basah. Pada awal pengamatan (Hari ke-1),
+          muka air tanah berada di kedalaman <strong>−0,43 m</strong> dengan kelembapan tanah <strong>61,7%</strong>.
+        </p>
+        <p>
+          Meski masih menjadi fase paling basah dalam dataset ini, angka tersebut sebenarnya sudah sedikit melewati
+          ambang batas kritis kebasahan gambut <strong>−0,40 m</strong> yang ditetapkan dalam PP No. 57 Tahun 2016.
+        </p>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="step" data-step="2">
+        <span class="step-tag">Babak 2 · W1 & W2: Sensor Terputus & Imputasi Data</span>
+        <h3>Menambal Lubang Data pada Hari ke-114–116 & 145</h3>
+        <p>
+          Di lapangan, sensor sering terputus. Pada dataset Sabangau terdapat <strong>titik data hilang alami</strong>:
+          sensor muka air tanah, kelembapan, dan hujan terputus pada <strong>Hari ke-114, 115, dan 116</strong>,
+          sedangkan sensor suhu terputus pada <strong>Hari ke-145</strong>.
+        </p>
+        <p>
+          Untuk memulihkan deret waktu agar siap dianalisis, diterapkan dua metode imputasi:
+          <strong>1) Interpolasi Linier</strong> (wajib) dan <strong>2) Rata-Rata Bergerak Jendela 5 Hari (Moving Average)</strong>.
+          Titik bintang pada grafik menandai hasil rekonstruksi data yang hilang.
+        </p>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="step" data-step="3">
+        <span class="step-tag">Babak 3 · W3: Uji Akurasi Imputasi</span>
+        <h3>Metode Mana yang Paling Akurat?</h3>
+        <p>
+          Untuk menguji keandalan kedua metode, sistem menyembunyikan secara acak <strong>10% data yang diketahui (19 titik)</strong>,
+          melakukan imputasi ulang, lalu menghitung galat menggunakan <strong>RMSE</strong> dan <strong>MAPE</strong>.
+        </p>
+        <div class="eval-box" id="eval-results">
+          <!-- Diisi otomatis oleh JavaScript -->
+        </div>
+        <button id="btn-retest" class="btn-secondary">Acak Ulang Sampel Uji 10%</button>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="step" data-step="4">
+        <span class="step-tag">Babak 4 · Memasuki Puncak Kemarau (Hari 75–192)</span>
+        <h3>Penurunan Drastis di Bawah −1,0 Meter</h3>
+        <p>
+          Seiring minimnya curah hujan dan meningkatnya suhu permukaan hingga <strong>36,4°C</strong>,
+          muka air tanah terus merosot melewati kedalaman <strong>−0,70 m</strong> hingga menyentuh titik terdalam
+          <strong>−1,05 m</strong> (Hari ke-169) dan bertahan di kisaran <strong>−1,04 m</strong> hingga akhir periode.
+        </p>
+        <p>
+          Pada kedalaman lebih dari 1 meter di bawah permukaan, lapisan gambut atas mengering ekstrem dan sangat mudah tersulut api.
+        </p>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="step" data-step="5">
+        <span class="step-tag">Babak 5 · W4: Proyeksi 4 Hari ke Depan (h = 4)</span>
+        <h3>Ke Mana Arah Muka Air Tanah Berikutnya?</h3>
+        <p>
+          Menggunakan <strong>Regresi Linier Lokal dari N = 14 pengamatan terakhir</strong> (Hari 179–192),
+          sistem memproyeksikan ketinggian muka air tanah untuk 4 langkah ke depan (Hari ke-193 hingga 196).
+        </p>
+        <p>
+          <em>Alasan pemilihan metode:</em> Tren kekeringan jangka pendek bersifat linier stabil di dasar kurva,
+          sehingga regresi linier 14 hari terakhir mampu menangkap kemiringan perubahan terkini tanpa terdistorsi fase basah di awal tahun.
+        </p>
+        <div id="forecast-list" class="forecast-grid">
+          <!-- Diisi otomatis oleh JavaScript -->
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- BAGIAN W5: KLASIFIKASI RISIKO & REKOMENDASI -->
+  <section class="section-block" id="risk-section">
+    <div class="container">
+      <h2>Klasifikasi Tingkat Risiko Kebakaran Gambut (W5)</h2>
+      <p class="section-desc">
+        Aturan klasifikasi disusun berbasis ambang kritis muka air tanah <strong>−0,40 m</strong> (PP No. 57/2016)
+        yang dikombinasikan dengan kelembapan tanah dan status curah hujan harian:
+      </p>
+      <div class="risk-grid">
+        <div class="risk-card low">
+          <div class="risk-head">
+            <span class="risk-badge">RENDAH</span>
+            <span class="risk-count" id="count-low">0 Hari</span>
+          </div>
+          <p class="rule"><strong>Aturan:</strong> Muka air tanah &ge; −0,40 m (aman di atas ambang kritis regulasi).</p>
+          <p class="action"><strong>Rekomendasi Tindakan:</strong> Pemantauan rutin sensor harian dan pemeliharaan sekat kanal.</p>
+        </div>
+        <div class="risk-card mod">
+          <div class="risk-head">
+            <span class="risk-badge">SEDANG</span>
+            <span class="risk-count" id="count-mod">0 Hari</span>
+          </div>
+          <p class="rule"><strong>Aturan:</strong> −0,70 m &le; Muka air tanah &lt; −0,40 m (mulai melewati ambang kritis).</p>
+          <p class="action"><strong>Rekomendasi Tindakan:</strong> Tutup pintu air sekat kanal untuk menahan laju penurunan muka air dan tingkatkan patroli mingguan.</p>
+        </div>
+        <div class="risk-card high">
+          <div class="risk-head">
+            <span class="risk-badge">TINGGI</span>
+            <span class="risk-count" id="count-high">0 Hari</span>
+          </div>
+          <p class="rule"><strong>Aturan:</strong> −1,00 m &le; Muka air tanah &lt; −0,70 m, atau kelembapan tanah &lt; 50% tanpa hujan.</p>
+          <p class="action"><strong>Rekomendasi Tindakan:</strong> Patroli terpadu harian di zona rawan, larangan keras pembukaan lahan dengan api, dan pengecekan embung/sumur bor.</p>
+        </div>
+        <div class="risk-card ext">
+          <div class="risk-head">
+            <span class="risk-badge">EKSTREM</span>
+            <span class="risk-count" id="count-ext">0 Hari</span>
+          </div>
+          <p class="rule"><strong>Aturan:</strong> Muka air tanah &lt; −1,00 m dan curah hujan = 0 mm (kekeringan dalam).</p>
+          <p class="action"><strong>Rekomendasi Tindakan:</strong> Status siaga darurat penuh, aktifkan pompa pembasahan lahan gambut, dan posko pemadaman cepat 24 jam.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAGIAN W1: TABEL DATA LENGKAP & INSPEKSI -->
+  <section class="section-block alt-bg" id="table-section">
+    <div class="container">
+      <div class="table-top">
+        <div>
+          <h2>Eksplorasi Dataset Sabangau (W1 & W2)</h2>
+          <p class="section-desc">Menampilkan 192 observasi harian beserta penandaan data hilang dan hasil imputasi linier.</p>
+        </div>
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">Semua (192)</button>
+          <button class="filter-btn" data-filter="missing">Data Hilang / Imputasi (4)</button>
+          <button class="filter-btn" data-filter="extreme">Risiko Ekstrem</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table id="data-table">
+          <thead>
+            <tr>
+              <th>Hari ke-</th>
+              <th>Suhu (°C)</th>
+              <th>Muka Air Tanah (m)</th>
+              <th>Kelembapan Tanah (%)</th>
+              <th>Curah Hujan (m)</th>
+              <th>Status Data</th>
+              <th>Kelas Risiko</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAGIAN W6: METODOLOGI DAN KETERBATASAN -->
+  <footer class="methodology-section" id="methodology">
+    <div class="container">
+      <h2>Metodologi dan Keterbatasan Aplikasi (W6)</h2>
+      <div class="method-text">
+        <p>
+          <strong>Sumber Data dan Pembersihan:</strong> Aplikasi ini menggunakan dataset pengamatan harian stasiun pemantauan lahan gambut Sabangau, Kalimantan Tengah (192 hari pengamatan) yang memuat variabel suhu permukaan, tinggi muka air tanah (<em>water table</em>), kelembapan tanah (<em>soil moisture</em>), dan curah hujan. Pada tahap pra-pemrosesan di peramban, baris kosong bawaan file CSV dibersihkan dan pemisah desimal koma dinormalisasi menjadi format numerik standar tanpa mengubah nilai asli pengamatan.
+        </p>
+        <p>
+          <strong>Metode Imputasi, Evaluasi, dan Proyeksi:</strong> Alur pemrosesan mengadaptasi kerangka kerja paket R <code>peatfr</code> (Mahdiyasa et al., 2025; Taufik et al., 2022) dan konsep interpolasi deret waktu pada modul Syam’ani (2025). Kekosongan data sensor pada hari ke-114–116 dan hari ke-145 direkonstruksi menggunakan <em>interpolasi linier</em> sebagai metode utama dan <em>rata-rata bergerak (moving average)</em> 5 hari sebagai pembanding. Akurasi keduanya diuji dengan menyembunyikan 10% data valid secara acak dan menghitung <em>Root Mean Square Error</em> (RMSE) serta <em>Mean Absolute Percentage Error</em> (MAPE). Proyeksi 4 hari ke depan (<em>h</em> = 4) dihitung menggunakan regresi linier sederhana terhadap 14 titik pengamatan terakhir.
+        </p>
+        <p>
+          <strong>Asumsi dan Keterbatasan (Disclaimer):</strong> Model klasifikasi risiko menggunakan pendekatan aturan ambang batas sederhana berbasis regulasi muka air tanah kritis −0,4 m (PP No. 57 Tahun 2016) dan tidak mengimplementasikan model pembelajaran mendalam (LSTM/GRU) maupun indeks PFVI penuh. Asumsi proyeksi linier menganggap kondisi cuaca jangka pendek tetap stabil tanpa kejadian hujan ekstrem mendadak. <strong>Pernyataan Penting: Aplikasi web ini disusun untuk keperluan akademik (UAS Sistem Informasi Kehutanan) dan bukan merupakan sistem peringatan dini kebakaran resmi pemerintah maupun lembaga penanggulangan bencana.</strong>
+        </p>
+      </div>
+      <div class="references">
+        <strong>Rujukan Pustaka:</strong>
+        <ul>
+          <li>Mahdiyasa, A. W., et al. (2025). <em>Ecological Informatics</em>, doi:10.1016/j.ecoinf.2025.103532 &amp; paket R <code>peatfr</code>.</li>
+          <li>Taufik, M., et al. (2022). <em>Agricultural and Forest Meteorology</em>.</li>
+          <li>Syam’ani (2025). <em>Pemrosesan Citra Penginderaan Jauh Berbasis Python dan Google Earth Engine, Vol. 1: Fundamentals</em>. ULM Press.</li>
+          <li>Peraturan Pemerintah (PP) Nomor 57 Tahun 2016 tentang Perubahan atas PP Nomor 71 Tahun 2014 tentang Perlindungan dan Pengelolaan Ekosistem Gambut.</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
